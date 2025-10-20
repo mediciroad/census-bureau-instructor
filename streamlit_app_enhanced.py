@@ -609,17 +609,12 @@ def main():
             "Describe what Census data you want:",
             value=st.session_state.get('query', ''),
             placeholder="e.g., 'Give me unemployment data for state legislative districts in California' or 'Show me population by race for congressional districts in Texas'",
-            height=100,
-            key="query_input"
+            height=100
         )
 
-        # Bidirectional session state synchronization
+        # Update session state when query changes
         if query != st.session_state.get('query', ''):
             st.session_state.query = query
-
-        # Sync from query to query_input if they differ
-        if st.session_state.get('query', '') != st.session_state.get('query_input', ''):
-            st.session_state.query_input = st.session_state.get('query', '')
 
         # Example queries
         with st.expander("💡 Example Queries"):
@@ -633,9 +628,8 @@ def main():
 
             for i, example in enumerate(examples, 1):
                 if st.button(f"Example {i}: {example[:50]}{'...' if len(example) > 50 else ''}", key=f"example_{i}"):
-                    # Set both session state variables to ensure synchronization
+                    # Set the query session state variable only
                     st.session_state.query = example
-                    st.session_state.query_input = example
                     st.rerun()
 
         # Process button
@@ -735,8 +729,7 @@ def display_visualization_tab():
         "Enter your data query for visualization:",
         value=st.session_state.viz_query,
         placeholder="e.g., 'Show unemployment rates by congressional district in California' or 'Compare income levels across counties in Texas'",
-        height=100,
-        key="viz_query_input"
+        height=100
     )
 
     # Update session state when query changes
@@ -1008,9 +1001,8 @@ def display_visualization_tab():
 
         for i, example in enumerate(examples, 1):
             if st.button(f"Example {i}: {example}", key=f"viz_example_{i}"):
-                # Set both session state variables to ensure synchronization
+                # Set the viz_query session state variable only
                 st.session_state.viz_query = example
-                st.session_state.viz_query_input = example
                 st.rerun()
 
 if __name__ == "__main__":
