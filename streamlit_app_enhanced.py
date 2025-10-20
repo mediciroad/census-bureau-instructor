@@ -415,6 +415,12 @@ def main():
     if 'selected_variables' not in st.session_state:
         st.session_state.selected_variables = []
     
+    # Initialize query session states to ensure synchronization
+    if 'query' not in st.session_state:
+        st.session_state.query = ''
+    if 'viz_query' not in st.session_state:
+        st.session_state.viz_query = ''
+    
     # Sidebar
     st.sidebar.header("🗺️ Geographic Areas")
     
@@ -607,9 +613,13 @@ def main():
             key="query_input"
         )
         
-        # Update session state when query changes
+        # Bidirectional session state synchronization
         if query != st.session_state.get('query', ''):
             st.session_state.query = query
+        
+        # Sync from query to query_input if they differ
+        if st.session_state.get('query', '') != st.session_state.get('query_input', ''):
+            st.session_state.query_input = st.session_state.get('query', '')
         
         # Example queries
         with st.expander("💡 Example Queries"):
@@ -623,7 +633,9 @@ def main():
             
             for i, example in enumerate(examples, 1):
                 if st.button(f"Example {i}: {example[:50]}{'...' if len(example) > 50 else ''}", key=f"example_{i}"):
+                    # Set both session state variables to ensure synchronization
                     st.session_state.query = example
+                    st.session_state.query_input = example
                     st.rerun()
         
         # Process button
@@ -727,9 +739,13 @@ def display_visualization_tab():
         key="viz_query_input"
     )
     
-    # Update session state when query changes
+    # Bidirectional session state synchronization
     if viz_query != st.session_state.viz_query:
         st.session_state.viz_query = viz_query
+    
+    # Sync from viz_query to viz_query_input if they differ
+    if st.session_state.get('viz_query', '') != st.session_state.get('viz_query_input', ''):
+        st.session_state.viz_query_input = st.session_state.get('viz_query', '')
     
     # Visualization preferences
     col1, col2 = st.columns(2)
@@ -996,7 +1012,9 @@ def display_visualization_tab():
         
         for i, example in enumerate(examples, 1):
             if st.button(f"Example {i}: {example}", key=f"viz_example_{i}"):
+                # Set both session state variables to ensure synchronization
                 st.session_state.viz_query = example
+                st.session_state.viz_query_input = example
                 st.rerun()
 
 if __name__ == "__main__":
