@@ -35,8 +35,24 @@ class LLMFactory:
             model = model or "gemini-2.5-flash"
             return GeminiClient(api_key=api_key, model=model)
         
+        elif provider == "openai":
+            try:
+                from .openai_client import OpenAIClient
+                api_key = api_key or config.OPENAI_API_KEY
+                model = model or "gpt-4o-mini"
+                return OpenAIClient(api_key=api_key, model=model)
+            except ImportError:
+                raise ImportError(
+                    "OpenAI support requires 'openai' and 'instructor' packages. "
+                    "Install them with: pip install openai instructor\n"
+                    "Or switch to Gemini by setting LLM_PROVIDER=gemini in your .env file"
+                )
+        
         else:
-            raise ValueError(f"Unsupported LLM provider: {provider}. Only 'gemini' is supported.")
+            raise ValueError(
+                f"Unsupported LLM provider: {provider}. "
+                f"Supported providers: 'gemini', 'openai' (if installed)"
+            )
     
     @staticmethod
     def get_default_provider() -> LLMProvider:

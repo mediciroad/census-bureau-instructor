@@ -27,14 +27,14 @@ class Config:
     EMBEDDING_DIMENSION: int = int(os.getenv("EMBEDDING_DIMENSION", "1536"))
     
     # Data Paths
-    DATA_DIR: str = os.getenv("DATA_DIR", "data")
-    FAISS_INDEX_DIR: str = os.getenv("FAISS_INDEX_DIR", "faiss_indexes")
-    FAISS_META_DIR: str = os.getenv("FAISS_META_DIR", "faiss_metadata")
+    DATA_DIR: str = os.getenv("DATA_DIR", "census-instructor-llm/data")
+    FAISS_INDEX_DIR: str = os.getenv("FAISS_INDEX_DIR", "census-instructor-llm/faiss-indexes")
+    FAISS_META_DIR: str = os.getenv("FAISS_META_DIR", "census-instructor-llm/faiss_metadata")
     
     # FIPS Data Paths
-    FIPS_DIR: str = os.getenv("FIPS_DIR", "fips")
-    STATE_FIPS_FILE: str = os.getenv("STATE_FIPS_FILE", "fips/national_state2020.txt")
-    COUNTY_FIPS_FILE: str = os.getenv("COUNTY_FIPS_FILE", "fips/national_county2020.txt")
+    FIPS_DIR: str = os.getenv("FIPS_DIR", "census-instructor-llm/fips")
+    STATE_FIPS_FILE: str = os.getenv("STATE_FIPS_FILE", "census-instructor-llm/fips/national_state2020.txt")
+    COUNTY_FIPS_FILE: str = os.getenv("COUNTY_FIPS_FILE", "census-instructor-llm/fips/national_county2020.txt")
     
     def validate(self) -> None:
         """Validate required configuration."""

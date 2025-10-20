@@ -11,7 +11,7 @@ from collections import defaultdict
 class VariableExplorer:
     """Explorer for Census variables to help users discover available data."""
     
-    def __init__(self, metadata_file: str = "faiss_metadata/2023-acs-acs5.json"):
+    def __init__(self, metadata_file: str = "census-instructor-llm/faiss_metadata/2023-acs-acs5.json"):
         """Initialize with metadata file."""
         self.metadata_file = metadata_file
         self.variables = {}

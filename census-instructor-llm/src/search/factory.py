@@ -31,8 +31,22 @@ class SearchFactory:
         if provider == "faiss":
             return FAISSSearch(**kwargs)
         
+        elif provider == "pinecone":
+            try:
+                from .pinecone_search import PineconeSearch
+                return PineconeSearch(**kwargs)
+            except ImportError:
+                raise ImportError(
+                    "Pinecone support requires the 'pinecone' package. "
+                    "Install it with: pip install pinecone>=7.0.0\n"
+                    "Or switch to FAISS by setting SEARCH_PROVIDER=faiss in your .env file"
+                )
+        
         else:
-            raise ValueError(f"Unsupported search provider: {provider}. Only 'faiss' is supported.")
+            raise ValueError(
+                f"Unsupported search provider: {provider}. "
+                f"Supported providers: 'faiss', 'pinecone' (if installed)"
+            )
     
     @staticmethod
     def get_default_provider() -> SearchProvider:

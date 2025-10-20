@@ -5,23 +5,18 @@ Generalized Census API query processor that handles any geography type and dynam
 
 import sys
 import os
-sys.path.append('src')
-
+import re
+import requests
 from typing import List, Dict, Any, Optional, Tuple
+
 from llm.factory import LLMFactory
 from geography.resolver import GeographyResolver
 from search.factory import SearchFactory
 from models.query_models import DatasetInfo, GeographyInfo, QueryAnalysis
 from models.census_models import CensusAPIQuery, StandardGeography
 from utils.geography_reference import GeographyReference
-import re
-import requests
-import sys
-import os
-
-# Add src directory to path for imports
-sys.path.append(os.path.join(os.path.dirname(__file__), '..'))
-from src.utils.geographic_validator import geographic_validator
+from utils.geographic_validator import geographic_validator
+from utils.config import config
 
 
 class GeneralizedCensusProcessor:
@@ -32,7 +27,7 @@ class GeneralizedCensusProcessor:
     def __init__(self):
         """Initialize the processor with all components."""
         self.llm = LLMFactory.create_provider()
-        self.geography_resolver = GeographyResolver()
+        self.geography_resolver = GeographyResolver(fips_dir=config.FIPS_DIR)
         self.search = SearchFactory.create_provider()
         self.geography_reference = GeographyReference()
         

@@ -3,5 +3,9 @@ modules = ["python-3.11"]
 expertMode = true
 
 [nix]
-packages = ["gh", "vim-full"]
+packages = ["gh", "glibcLocales", "libxcrypt", "vim-full"]
 channel = "stable-25_05"
+
+[[ports]]
+localPort = 8501
+externalPort = 80
