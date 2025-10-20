@@ -7,11 +7,18 @@ import os
 import json
 import numpy as np
 from typing import List, Dict, Any, Optional
+import tempfile
 
 try:
     import faiss
 except ImportError:
     raise ImportError("faiss-cpu package is required for FAISS support. Install with: pip install faiss-cpu")
+
+try:
+    from replit.object_storage import Client
+except ImportError:
+    print("Warning: replit package not available. FAISS will use local storage only.")
+    Client = None
 
 from .base import SearchProvider
 from utils.config import config
@@ -20,18 +27,26 @@ from utils.config import config
 class FAISSSearch(SearchProvider):
     """FAISS-based vector similarity search."""
     
-    def __init__(self, index_dir: Optional[str] = None, meta_dir: Optional[str] = None):
+    def __init__(self, index_dir: Optional[str] = None, meta_dir: Optional[str] = None, use_object_storage: bool = True):
         """
         Initialize FAISS search provider.
         
         Args:
             index_dir: Directory containing FAISS index files
             meta_dir: Directory containing metadata files
+            use_object_storage: Whether to use Replit Object Storage for large indexes
         """
         self.index_dir = index_dir or config.FAISS_INDEX_DIR
         self.meta_dir = meta_dir or config.FAISS_META_DIR
+        self.use_object_storage = use_object_storage and Client is not None
         self.indices = {}  # Cache for loaded indices
         self.metadata = {}  # Cache for loaded metadata
+        
+        # Initialize Object Storage client
+        if self.use_object_storage:
+            self.storage_client = Client()
+        else:
+            self.storage_client = None
         
         # Ensure directories exist
         os.makedirs(self.index_dir, exist_ok=True)
@@ -45,6 +60,20 @@ class FAISSSearch(SearchProvider):
         index_path = os.path.join(self.index_dir, f"{namespace}.index")
         meta_path = os.path.join(self.meta_dir, f"{namespace}.json")
         
+        # Try Object Storage first if enabled
+        if self.use_object_storage:
+            try:
+                index = self._load_index_from_storage(namespace)
+                metadata = self._load_metadata_from_storage(namespace)
+                
+                # Cache
+                self.indices[namespace] = index
+                self.metadata[namespace] = metadata
+                return index, metadata
+            except Exception as e:
+                print(f"Failed to load from Object Storage, trying local: {e}")
+        
+        # Fallback to local files
         if not os.path.exists(index_path):
             raise FileNotFoundError(f"FAISS index not found: {index_path}")
         
@@ -63,6 +92,41 @@ class FAISSSearch(SearchProvider):
         self.metadata[namespace] = metadata
         
         return index, metadata
+    
+    def _load_index_from_storage(self, namespace: str):
+        """Load FAISS index from Object Storage."""
+        if not self.storage_client:
+            raise RuntimeError("Object Storage client not available")
+        
+        object_name = f"faiss-indexes/{namespace}.index"
+        
+        # Download to temporary file
+        with tempfile.NamedTemporaryFile(delete=False, suffix='.index') as temp_file:
+            temp_path = temp_file.name
+        
+        try:
+            # Download from Object Storage
+            self.storage_client.download_to_file(object_name, temp_path)
+            
+            # Load FAISS index
+            index = faiss.read_index(temp_path)
+            
+            return index
+        finally:
+            # Clean up temporary file
+            if os.path.exists(temp_path):
+                os.unlink(temp_path)
+    
+    def _load_metadata_from_storage(self, namespace: str):
+        """Load metadata from Object Storage."""
+        if not self.storage_client:
+            raise RuntimeError("Object Storage client not available")
+        
+        object_name = f"faiss-metadata/{namespace}.json"
+        
+        # Download as text
+        metadata_text = self.storage_client.download_as_text(object_name)
+        return json.loads(metadata_text)
     
     def search(
         self, 
@@ -210,7 +274,16 @@ class FAISSSearch(SearchProvider):
         # Add vectors to index
         index.add(vectors_array)
         
-        # Save index and metadata
+        # Save to Object Storage if enabled
+        if self.use_object_storage:
+            try:
+                self._save_index_to_storage(index, namespace)
+                self._save_metadata_to_storage(metadata, namespace)
+                print(f"✅ Saved FAISS index and metadata to Object Storage: {namespace}")
+            except Exception as e:
+                print(f"⚠️ Failed to save to Object Storage, saving locally: {e}")
+        
+        # Always save locally as backup
         faiss.write_index(index, index_path)
         with open(meta_path, 'w') as f:
             json.dump(metadata, f, indent=2)
@@ -218,6 +291,34 @@ class FAISSSearch(SearchProvider):
         # Update cache
         self.indices[namespace] = index
         self.metadata[namespace] = metadata
+    
+    def _save_index_to_storage(self, index, namespace: str):
+        """Save FAISS index to Object Storage."""
+        if not self.storage_client:
+            return
+        
+        # Save to temporary file first
+        with tempfile.NamedTemporaryFile(delete=False, suffix='.index') as temp_file:
+            temp_path = temp_file.name
+            faiss.write_index(index, temp_path)
+        
+        try:
+            # Upload to Object Storage
+            object_name = f"faiss-indexes/{namespace}.index"
+            self.storage_client.upload_from_file(object_name, temp_path)
+        finally:
+            # Clean up
+            if os.path.exists(temp_path):
+                os.unlink(temp_path)
+    
+    def _save_metadata_to_storage(self, metadata: dict, namespace: str):
+        """Save metadata to Object Storage."""
+        if not self.storage_client:
+            return
+        
+        object_name = f"faiss-metadata/{namespace}.json"
+        metadata_text = json.dumps(metadata, indent=2)
+        self.storage_client.upload_from_text(object_name, metadata_text)
     
     def delete(
         self, 
