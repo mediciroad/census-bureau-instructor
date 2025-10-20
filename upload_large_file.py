@@ -1,67 +1,67 @@
 
-import tkinter as tk
-from tkinter import filedialog, messagebox
 import os
 from replit.object_storage import Client
 
 def upload_file():
-    # Create a simple GUI for file selection
-    root = tk.Tk()
-    root.withdraw()  # Hide the main window
+    # List files in current directory to help user choose
+    print("Files in current directory:")
+    for file in os.listdir('.'):
+        if os.path.isfile(file):
+            size_mb = os.path.getsize(file) / (1024 * 1024)
+            print(f"  {file} ({size_mb:.2f} MB)")
     
-    # Show file dialog
-    file_path = filedialog.askopenfilename(
-        title="Select file to upload (207 MB file)",
-        filetypes=[("All files", "*.*")]
-    )
+    print("\nFiles in census-instructor-llm directory:")
+    census_dir = "census-instructor-llm"
+    if os.path.exists(census_dir):
+        for root, dirs, files in os.walk(census_dir):
+            for file in files:
+                file_path = os.path.join(root, file)
+                size_mb = os.path.getsize(file_path) / (1024 * 1024)
+                print(f"  {file_path} ({size_mb:.2f} MB)")
+    
+    # Get file path from user
+    file_path = input("\nEnter the path to your file (or drag and drop it here): ").strip()
+    
+    # Remove quotes if they exist (from drag and drop)
+    file_path = file_path.strip('"\'')
     
     if not file_path:
-        messagebox.showinfo("Cancelled", "No file selected. Upload cancelled.")
+        print("No file path provided. Exiting.")
         return
     
-    # Check if file exists and get size
+    # Check if file exists
     if not os.path.exists(file_path):
-        messagebox.showerror("Error", f"File not found: {file_path}")
+        print(f"Error: File not found: {file_path}")
         return
     
+    # Get file info
     file_size_mb = os.path.getsize(file_path) / (1024 * 1024)
     file_name = os.path.basename(file_path)
     
-    # Confirm upload
-    result = messagebox.askyesno(
-        "Confirm Upload", 
-        f"Upload file: {file_name}\nSize: {file_size_mb:.2f} MB\n\nProceed with upload?"
-    )
+    print(f"\nFile to upload: {file_name}")
+    print(f"Size: {file_size_mb:.2f} MB")
     
-    if not result:
-        messagebox.showinfo("Cancelled", "Upload cancelled by user.")
+    # Confirm upload
+    confirm = input("Proceed with upload? (y/n): ").lower()
+    if confirm != 'y' and confirm != 'yes':
+        print("Upload cancelled.")
         return
     
-    # Create client and upload
+    # Upload file
     try:
         client = Client()
         object_name = f"uploaded_{file_name}"
         
-        # Show progress message
-        progress_window = tk.Toplevel(root)
-        progress_window.title("Uploading...")
-        progress_window.geometry("300x100")
-        progress_label = tk.Label(progress_window, text=f"Uploading {file_name}...")
-        progress_label.pack(expand=True)
-        progress_window.update()
+        print(f"Uploading {file_name}...")
         
         with open(file_path, 'rb') as file:
             client.upload_from_file(object_name, file)
         
-        progress_window.destroy()
-        messagebox.showinfo("Success", f"Successfully uploaded {file_name} as {object_name}")
+        print(f"✓ Successfully uploaded {file_name} as {object_name}")
+        print("Your file is now stored in Replit Object Storage!")
         
     except Exception as e:
-        if 'progress_window' in locals():
-            progress_window.destroy()
-        messagebox.showerror("Upload Error", f"Error uploading file: {str(e)}")
-    
-    root.destroy()
+        print(f"✗ Error uploading file: {str(e)}")
 
 if __name__ == "__main__":
     upload_file()

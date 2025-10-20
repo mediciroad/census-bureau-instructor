@@ -1,0 +1,22 @@
+# Core dependencies
+pydantic>=2.0.0
+python-dotenv>=1.0.0
+
+# LLM Providers
+google-generativeai>=0.3.0  # For Gemini
+openai>=1.0.0  # For OpenAI (optional)
+instructor>=0.4.0  # For OpenAI structured output
+
+# Search Providers
+faiss-cpu>=1.7.0  # For local vector search
+pinecone>=7.0.0  # For cloud vector search
+
+# Data processing
+numpy>=1.21.0
+requests>=2.28.0
+plotly>=6.0.0  # For interactive visualizations
+geopandas>=1.0.0  # For processing TIGER/Line shapefiles
+
+# Development and testing
+pytest>=7.0.0
+pytest-cov>=4.0.0 
