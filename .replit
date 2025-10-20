@@ -1,6 +1,7 @@
+modules = ["python-3.11"]
 [agent]
 expertMode = true
 
 [nix]
-packages = ["gh"]
+packages = ["gh", "vim-full"]
 channel = "stable-25_05"
