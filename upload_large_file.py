@@ -5,8 +5,8 @@ from replit.object_storage import Client
 client = Client()
 
 # Upload your large file
-file_path = "path/to/your/207mb_file.ext"  # Replace with your actual file path
-object_name = "my_large_file.ext"  # Name it will have in object storage
+file_path = "your_actual_file.ext"  # Replace with your actual file path
+object_name = "uploaded_large_file.ext"  # Name it will have in object storage
 
 try:
     with open(file_path, 'rb') as file:
