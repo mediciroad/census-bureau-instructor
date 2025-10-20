@@ -1,0 +1,53 @@
+~/workspace$ ./quick-restart.sh
+bash: ./quick-restart.sh: No such file or directory
+~/workspace$ ./quick_restart.sh
+
+  You can now view your Streamlit app in your browser.
+
+  URL: http://0.0.0.0:8501
+
+ok~/workspace$ ────────────────────────── Traceback (most recent call last) ───────────────────────────
+  /home/runner/workspace/.pythonlibs/lib/python3.11/site-packages/streamlit/runtime/sc  
+  riptrunner/exec_code.py:128 in exec_func_with_error_handling                          
+                                                                                        
+  /home/runner/workspace/.pythonlibs/lib/python3.11/site-packages/streamlit/runtime/sc  
+  riptrunner/script_runner.py:669 in code_to_exec                                       
+                                                                                        
+  /home/runner/workspace/streamlit_app_enhanced.py:1017 in <module>                     
+                                                                                        
+    1014 │   │   │   │   st.rerun()                                                     
+    1015                                                                                
+    1016 if __name__ == "__main__":                                                     
+  ❱ 1017 │   main()                                                                     
+    1018                                                                                
+                                                                                        
+  /home/runner/workspace/streamlit_app_enhanced.py:638 in main                          
+                                                                                        
+     635 │   │   │   │   if st.button(f"Example {i}: {example[:50]}{'...' if len(examp  
+     636 │   │   │   │   │   # Set both session state variables to ensure synchronizat  
+     637 │   │   │   │   │   st.session_state.query = example                           
+  ❱  638 │   │   │   │   │   st.session_state.query_input = example                     
+     639 │   │   │   │   │   st.rerun()                                                 
+     640 │   │                                                                          
+     641 │   │   # Process button                                                       
+                                                                                        
+  /home/runner/workspace/.pythonlibs/lib/python3.11/site-packages/streamlit/runtime/me  
+  trics_util.py:443 in wrapped_func                                                     
+                                                                                        
+  /home/runner/workspace/.pythonlibs/lib/python3.11/site-packages/streamlit/runtime/st  
+  ate/session_state_proxy.py:136 in __setattr__                                         
+                                                                                        
+  /home/runner/workspace/.pythonlibs/lib/python3.11/site-packages/streamlit/runtime/me  
+  trics_util.py:443 in wrapped_func                                                     
+                                                                                        
+  /home/runner/workspace/.pythonlibs/lib/python3.11/site-packages/streamlit/runtime/st  
+  ate/session_state_proxy.py:114 in __setitem__                                         
+                                                                                        
+  /home/runner/workspace/.pythonlibs/lib/python3.11/site-packages/streamlit/runtime/st  
+  ate/safe_session_state.py:109 in __setitem__                                          
+                                                                                        
+  /home/runner/workspace/.pythonlibs/lib/python3.11/site-packages/streamlit/runtime/st  
+  ate/session_state.py:533 in __setitem__                                               
+────────────────────────────────────────────────────────────────────────────────────────
+StreamlitAPIException: `st.session_state.query_input` cannot be modified after the 
+widget with key `query_input` is instantiated.

@@ -9,3 +9,15 @@ channel = "stable-25_05"
 [[ports]]
 localPort = 8501
 externalPort = 80
+
+[workflows]
+runButton = "Start Streamlit App"
+
+[[workflows.workflow]]
+name = "Start Streamlit App"
+author = 34682765
+mode = "sequential"
+
+[[workflows.workflow.tasks]]
+task = "shell.exec"
+args = "streamlit run streamlit_app_enhanced.py --server.port 8501 --server.address 0.0.0.0 --server.headless true --browser.gatherUsageStats false"
