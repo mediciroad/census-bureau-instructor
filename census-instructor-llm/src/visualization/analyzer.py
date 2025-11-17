@@ -425,24 +425,11 @@ IMPORTANT: Return ONLY valid JSON, no additional text."""
                 # User preference not supported for this data, fall through to rules
                 pass
         
-        # Rule 1: Multiple numeric columns -> Scatter plot (highest priority for correlation analysis)
-        if not recommendations and len(characteristics.numeric_columns) >= 2:
-            recommendations.append(VisualizationRecommendation(
-                chart_type="scatter", 
-                confidence=0.9,
-                reasoning="Multiple numeric columns are perfect for correlation analysis with scatter plots",
-                alternatives=["bubble", "line"],
-                is_geographic=False,
-                x_column=characteristics.numeric_columns[0],
-                y_column=characteristics.numeric_columns[1],
-                title=f"Correlation: {characteristics.numeric_columns[0]} vs {characteristics.numeric_columns[1]}"
-            ))
-        
-        # Rule 2: Geographic data -> Choropleth (if no user preference or preference not applicable)
-        elif not recommendations and characteristics.has_geographic_data and characteristics.primary_metric:
+        # Rule 1: Geographic data -> Choropleth (HIGHEST PRIORITY for geographic data)
+        if not recommendations and characteristics.has_geographic_data and characteristics.primary_metric:
             recommendations.append(VisualizationRecommendation(
                 chart_type="choropleth",
-                confidence=0.8,
+                confidence=0.95,
                 reasoning="Geographic data with numeric values is ideal for choropleth mapping",
                 alternatives=["bar", "bubble_map"],
                 is_geographic=True,
@@ -450,6 +437,19 @@ IMPORTANT: Return ONLY valid JSON, no additional text."""
                 color_column=characteristics.primary_metric,
                 title=f"{characteristics.primary_metric} by {characteristics.geographic_level}",
                 geographic_level=characteristics.geographic_level
+            ))
+        
+        # Rule 2: Multiple numeric columns (non-geographic) -> Scatter plot for correlation analysis
+        elif not recommendations and len(characteristics.numeric_columns) >= 2:
+            recommendations.append(VisualizationRecommendation(
+                chart_type="scatter", 
+                confidence=0.85,
+                reasoning="Multiple numeric columns are perfect for correlation analysis with scatter plots",
+                alternatives=["bubble", "line"],
+                is_geographic=False,
+                x_column=characteristics.numeric_columns[0],
+                y_column=characteristics.numeric_columns[1],
+                title=f"Correlation: {characteristics.numeric_columns[0]} vs {characteristics.numeric_columns[1]}"
             ))
         
         # Rule 3: Multiple numeric columns -> Grouped bar (fallback)
