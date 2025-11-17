@@ -7,12 +7,16 @@ packages = ["gh", "glibcLocales", "libxcrypt", "vim-full"]
 channel = "stable-25_05"
 
 [[ports]]
+localPort = 5000
+externalPort = 80
+
+[[ports]]
 localPort = 8501
 externalPort = 80
 
 [[ports]]
-localPort = 5000
-externalPort = 80
+localPort = 43415
+externalPort = 3000
 
 [workflows]
 runButton = "Project"

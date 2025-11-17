@@ -258,16 +258,33 @@ IMPORTANT: Return ONLY valid JSON, no additional text."""
             print(f"🔍 Debug - Processing user preference: {user_preference}")
             # Handle user preference first
             if user_preference == "scatter_plot" and len(characteristics.numeric_columns) >= 2:
-                recommendations.append(VisualizationRecommendation(
-                    chart_type="scatter",
-                    confidence=0.9,
-                    reasoning=f"User requested scatter plot and data has {len(characteristics.numeric_columns)} numeric columns for correlation analysis",
-                    alternatives=["bubble", "line"],
-                    is_geographic=False,
-                    x_column=characteristics.numeric_columns[0],
-                    y_column=characteristics.numeric_columns[1],
-                    title=f"Correlation: {characteristics.numeric_columns[0]} vs {characteristics.numeric_columns[1]}"
-                ))
+                # Check if this is geographic data - scatter plots don't make sense for geographic data
+                if characteristics.has_geographic_data:
+                    print(f"⚠️  Warning: User requested scatter plot for geographic data. Recommending choropleth instead.")
+                    # For geographic data, override scatter plot with choropleth
+                    recommendations.append(VisualizationRecommendation(
+                        chart_type="choropleth",
+                        confidence=0.85,
+                        reasoning=f"Geographic data is better visualized with maps than scatter plots. Using choropleth for {characteristics.geographic_level}.",
+                        alternatives=["bar", "scatter", "bubble_map"],
+                        is_geographic=True,
+                        y_column=characteristics.primary_metric,
+                        color_column=characteristics.primary_metric,
+                        title=f"{characteristics.primary_metric} by {characteristics.geographic_level}",
+                        geographic_level=characteristics.geographic_level
+                    ))
+                else:
+                    # Non-geographic data with multiple numeric columns - scatter plot makes sense
+                    recommendations.append(VisualizationRecommendation(
+                        chart_type="scatter",
+                        confidence=0.9,
+                        reasoning=f"User requested scatter plot and data has {len(characteristics.numeric_columns)} numeric columns for correlation analysis",
+                        alternatives=["bubble", "line"],
+                        is_geographic=False,
+                        x_column=characteristics.numeric_columns[0],
+                        y_column=characteristics.numeric_columns[1],
+                        title=f"Correlation: {characteristics.numeric_columns[0]} vs {characteristics.numeric_columns[1]}"
+                    ))
             elif user_preference == "choropleth" and characteristics.has_geographic_data and characteristics.primary_metric:
                 recommendations.append(VisualizationRecommendation(
                     chart_type="choropleth",
