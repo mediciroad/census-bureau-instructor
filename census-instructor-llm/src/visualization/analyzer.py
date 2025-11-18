@@ -285,18 +285,47 @@ IMPORTANT: Return ONLY valid JSON, no additional text."""
                         y_column=characteristics.numeric_columns[1],
                         title=f"Correlation: {characteristics.numeric_columns[0]} vs {characteristics.numeric_columns[1]}"
                     ))
-            elif user_preference == "choropleth" and characteristics.has_geographic_data and characteristics.primary_metric:
-                recommendations.append(VisualizationRecommendation(
-                    chart_type="choropleth",
-                    confidence=0.9,
-                    reasoning="User requested choropleth map and data has geographic information",
-                    alternatives=["bar", "bubble_map"],
-                    is_geographic=True,
-                    y_column=characteristics.primary_metric,
-                    color_column=characteristics.primary_metric,
-                    title=f"{characteristics.primary_metric} by {characteristics.geographic_level}",
-                    geographic_level=characteristics.geographic_level
-                ))
+            elif user_preference == "choropleth":
+                # User explicitly requested choropleth - try to create it
+                if characteristics.has_geographic_data:
+                    # Use primary metric if available, otherwise use first numeric column
+                    value_column = characteristics.primary_metric or (characteristics.numeric_columns[0] if characteristics.numeric_columns else None)
+                    if value_column:
+                        recommendations.append(VisualizationRecommendation(
+                            chart_type="choropleth",
+                            confidence=0.9,
+                            reasoning="User requested choropleth map and data has geographic information",
+                            alternatives=["bar", "bubble_map"],
+                            is_geographic=True,
+                            y_column=value_column,
+                            color_column=value_column,
+                            title=f"{value_column} by {characteristics.geographic_level}",
+                            geographic_level=characteristics.geographic_level
+                        ))
+                    else:
+                        # No numeric columns - can't create choropleth
+                        print(f"⚠️  Warning: User requested choropleth but no numeric columns available. Using bar chart.")
+                        recommendations.append(VisualizationRecommendation(
+                            chart_type="bar",
+                            confidence=0.7,
+                            reasoning="User requested choropleth but no numeric data available. Using bar chart instead.",
+                            alternatives=["horizontal_bar"],
+                            is_geographic=False,
+                            title=f"Data by {characteristics.geographic_level}"
+                        ))
+                else:
+                    # No geographic data - choropleth not possible
+                    print(f"⚠️  Warning: User requested choropleth but data is not geographic. Using bar chart.")
+                    recommendations.append(VisualizationRecommendation(
+                        chart_type="bar",
+                        confidence=0.7,
+                        reasoning="User requested choropleth but data lacks geographic information. Using bar chart instead.",
+                        alternatives=["horizontal_bar", "scatter"],
+                        is_geographic=False,
+                        x_column=characteristics.categorical_columns[0] if characteristics.categorical_columns else None,
+                        y_column=characteristics.numeric_columns[0] if characteristics.numeric_columns else None,
+                        title="Data Overview"
+                    ))
             elif user_preference == "bar_chart":
                 recommendations.append(VisualizationRecommendation(
                     chart_type="bar",
