@@ -987,6 +987,10 @@ def display_visualization_tab():
             except Exception as e:
                 st.error(f"❌ Error generating visualizations: {str(e)}")
                 st.error("Please check your query and try again.")
+                # Show full traceback for debugging
+                import traceback
+                st.text("Full error details:")
+                st.code(traceback.format_exc())
 
     # Example visualizations
     with st.expander("💡 Example Visualization Queries"):
