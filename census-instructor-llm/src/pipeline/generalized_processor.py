@@ -167,9 +167,65 @@ class GeneralizedCensusProcessor:
         # Default to county if no specific geography found
         return 'county'
     
+    def detect_group_variable(self, query: str) -> Optional[str]:
+        """
+        Detect if the query contains a Census group variable (e.g., B12006).
+        
+        Args:
+            query: Natural language query
+            
+        Returns:
+            Group code if found, None otherwise
+        """
+        # Pattern for group variables: B followed by 5 digits (no _XXX suffix)
+        group_pattern = r'\b(B[0-9]{5}|C[0-9]{5})\b'
+        match = re.search(group_pattern, query.upper())
+        if match:
+            return match.group(1)
+        return None
+    
+    def fetch_group_variables(self, group_code: str, year: int = 2023, dataset: str = 'acs/acs5') -> List[str]:
+        """
+        Fetch all variables in a Census group from the API.
+        
+        Args:
+            group_code: Group code (e.g., B12006)
+            year: Census year
+            dataset: Dataset path
+            
+        Returns:
+            List of variable codes in the group
+        """
+        try:
+            url = f"https://api.census.gov/data/{year}/{dataset}/groups/{group_code}.json"
+            print(f"📊 Fetching group variables from: {url}")
+            response = requests.get(url)
+            
+            if response.status_code == 200:
+                data = response.json()
+                variables = data.get('variables', {})
+                
+                # Filter to get only estimate variables (ending in E), exclude margin of error (M) and annotation (EA, MA)
+                variable_codes = [
+                    code for code in variables.keys() 
+                    if code.endswith('E') and not code.endswith('EA')
+                ]
+                
+                print(f"✅ Found {len(variable_codes)} variables in group {group_code}")
+                print(f"   Sample variables: {variable_codes[:5]}")
+                
+                return sorted(variable_codes)
+            else:
+                print(f"⚠️  Group API returned status {response.status_code}")
+                return []
+        except Exception as e:
+            print(f"⚠️  Error fetching group variables: {e}")
+            return []
+    
     def find_variables_for_query(self, query: str, query_analysis: QueryAnalysis) -> List[str]:
         """
         Dynamically find variables based on query content and FAISS search.
+        Now includes group variable detection.
         
         Args:
             query: Natural language query
@@ -179,6 +235,22 @@ class GeneralizedCensusProcessor:
             List of variable codes
         """
         query_lower = query.lower()
+        
+        # FIRST: Check if query contains a group variable (e.g., B12006)
+        group_code = self.detect_group_variable(query)
+        if group_code:
+            print(f"🎯 Detected group variable: {group_code}")
+            group_variables = self.fetch_group_variables(group_code)
+            if group_variables:
+                print(f"📊 Using {len(group_variables)} variables from group {group_code}")
+                return group_variables[:20]  # Limit to first 20 variables to avoid overwhelming the API
+        
+        # SECOND: Check if query contains specific variable codes (e.g., B12006_001E)
+        specific_var_pattern = r'\b([BC][0-9]{5}_[0-9]{3}E)\b'
+        specific_matches = re.findall(specific_var_pattern, query.upper())
+        if specific_matches:
+            print(f"🎯 Detected specific variables: {specific_matches}")
+            return specific_matches
         
         # Determine search terms based on query content
         search_terms = []

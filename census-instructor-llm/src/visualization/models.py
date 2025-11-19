@@ -56,6 +56,7 @@ class DataCharacteristics(BaseModel):
     has_geographic_data: bool = Field(description="Whether data includes geographic identifiers")
     has_temporal_data: bool = Field(description="Whether data includes time-based information")
     has_hierarchical_data: bool = Field(description="Whether data has hierarchical structure")
+    has_group_data: bool = Field(default=False, description="Whether data contains multiple variables from same Census group (e.g., B12006)")
     
     primary_metric: Optional[str] = Field(description="Main quantitative column")
     geographic_level: Optional[str] = Field(description="Level of geographic aggregation")

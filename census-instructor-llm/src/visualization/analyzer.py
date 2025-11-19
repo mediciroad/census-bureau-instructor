@@ -79,6 +79,28 @@ class DataAnalyzer:
         has_temporal_data = any('year' in col.lower() or 'date' in col.lower() for col in df.columns)
         has_hierarchical_data = len(categorical_columns) > 1
         
+        # Detect group variable data (many columns from same Census group)
+        has_group_data = False
+        group_pattern = r'([BC][0-9]{5})_\d{3}E'
+        groups_found = set()
+        for col in numeric_columns:
+            import re
+            match = re.match(group_pattern, col)
+            if match:
+                groups_found.add(match.group(1))
+        
+        # If we have 3+ variables from the same group, it's group data
+        if len(numeric_columns) >= 3:
+            for col in numeric_columns:
+                match = re.match(group_pattern, col)
+                if match:
+                    group_code = match.group(1)
+                    same_group_count = sum(1 for c in numeric_columns if c.startswith(group_code))
+                    if same_group_count >= 3:
+                        has_group_data = True
+                        print(f"📊 Detected group data: {same_group_count} variables from group {group_code}")
+                        break
+        
         # Identify primary metric
         primary_metric = None
         if numeric_columns:
@@ -110,7 +132,8 @@ class DataAnalyzer:
             has_hierarchical_data=has_hierarchical_data,
             primary_metric=primary_metric,
             geographic_level=geography_type,
-            data_summary=data_summary
+            data_summary=data_summary,
+            has_group_data=has_group_data
         )
     
     def recommend_visualizations(
