@@ -1,0 +1,456 @@
+# Census Data Visualization Tool - Setup Guide for Replit
+
+## Standard Operating Procedure (SOP)
+
+**Document Version:** 1.0  
+**Last Updated:** November 21, 2025  
+**Estimated Setup Time:** 10-15 minutes
+
+---
+
+## Table of Contents
+1. [Overview](#overview)
+2. [Prerequisites](#prerequisites)
+3. [Step-by-Step Setup](#step-by-step-setup)
+4. [Running the Application](#running-the-application)
+5. [Using the Tool](#using-the-tool)
+6. [Troubleshooting](#troubleshooting)
+7. [Support](#support)
+
+---
+
+## Overview
+
+### What is this tool?
+The Census Data Visualization Tool is a Streamlit-based web application that:
+- Accepts natural language queries about U.S. Census data (e.g., "Show median income by state")
+- Automatically selects appropriate Census variables
+- Generates AI-powered visualization recommendations
+- Creates interactive charts (choropleth maps, bar charts, scatter plots, heatmaps, etc.)
+- Supports Census group variables (e.g., B12006 - marital status by income)
+
+### Technology Stack
+- **Language:** Python 3.11
+- **Framework:** Streamlit
+- **AI:** OpenAI GPT-4
+- **Data Source:** U.S. Census Bureau API
+- **Platform:** Replit
+
+---
+
+## Prerequisites
+
+Before starting, you'll need:
+
+1. **Replit Account** (free or paid)
+   - Sign up at: https://replit.com
+
+2. **OpenAI API Key** (required for AI features)
+   - Get one at: https://platform.openai.com/api-keys
+   - You'll need a paid OpenAI account with credits
+
+3. **GitHub Account** (to import the repository)
+   - The repository: https://github.com/clyde-clarke/census-data-viz-tool
+
+4. **U.S. Census API Key** (optional but recommended)
+   - Free registration at: https://api.census.gov/data/key_signup.html
+   - Increases rate limits for Census API requests
+
+---
+
+## Step-by-Step Setup
+
+### Step 1: Import the Project into Replit
+
+**Option A: Rapid Import (Recommended)**
+
+1. Open your web browser
+2. Go to this URL (replace with your actual repository URL):
+   ```
+   https://replit.com/github/clyde-clarke/census-data-viz-tool
+   ```
+3. Press **Enter**
+4. Replit will automatically import the repository
+5. Click **"Import from GitHub"** when prompted
+
+**Option B: Guided Import**
+
+1. Go to https://replit.com/import
+2. Select **"Import from GitHub"**
+3. Connect your GitHub account if not already connected
+4. Search for or paste: `clyde-clarke/census-data-viz-tool`
+5. Click **"Import"**
+6. Wait for Replit to set up the environment (1-2 minutes)
+
+---
+
+### Step 2: Configure Environment Variables (Secrets)
+
+Environment variables store sensitive API keys securely.
+
+#### 2.1 Open the Secrets Tool
+1. In your Replit workspace, look at the **left sidebar**
+2. Click on the **"Tools"** icon (🔧 wrench icon)
+3. Select **"Secrets"**
+
+#### 2.2 Add OpenAI API Key (Required)
+1. Click **"+ Add secret"**
+2. Enter the following:
+   - **Key:** `OPENAI_API_KEY`
+   - **Value:** Your OpenAI API key (starts with `sk-`)
+3. Click **"Add secret"**
+
+#### 2.3 Add Census API Key (Optional)
+1. Click **"+ Add secret"** again
+2. Enter the following:
+   - **Key:** `CENSUS_API_KEY`
+   - **Value:** Your Census API key
+3. Click **"Add secret"**
+
+**⚠️ Important:** Never share or commit these API keys to GitHub!
+
+---
+
+### Step 3: Install Dependencies
+
+Replit should automatically install Python packages, but if needed:
+
+1. Open the **Shell** (bottom of the screen)
+2. Run this command:
+   ```bash
+   pip install -r requirements.txt
+   ```
+3. Wait for installation to complete (2-3 minutes)
+
+**Expected packages:**
+- streamlit
+- pandas
+- plotly
+- requests
+- openai
+- instructor
+- faiss-cpu
+
+---
+
+### Step 4: Verify the Workflow Configuration
+
+The application uses a "workflow" to run the Streamlit app.
+
+1. Click on the **"Tools"** icon in the left sidebar
+2. Select **"Workflows"**
+3. You should see a workflow named **"streamlit-app"**
+4. It should contain this command:
+   ```bash
+   streamlit run streamlit_app_enhanced.py --server.port 5000 --server.address 0.0.0.0 --server.headless true
+   ```
+
+**If the workflow doesn't exist:**
+1. Click **"+ New Workflow"**
+2. Name it: `streamlit-app`
+3. Add the command above
+4. Set output type to: **"Webview"**
+5. Set wait for port: **5000**
+6. Save
+
+---
+
+## Running the Application
+
+### Method 1: Using the Run Button (Recommended)
+
+1. Click the large green **"Run"** button at the top of the Replit window
+2. Wait 10-20 seconds for Streamlit to start
+3. A web preview window will appear on the right side
+4. You should see the **"Census Data Visualization Tool"** interface
+
+### Method 2: Using the Shell
+
+1. Open the **Shell** at the bottom
+2. Run this command:
+   ```bash
+   streamlit run streamlit_app_enhanced.py --server.port 5000 --server.address 0.0.0.0 --server.headless true
+   ```
+3. The app will start and display a URL
+4. Click **"Open website"** in Replit's webview
+
+---
+
+## Using the Tool
+
+### Example Queries
+
+Once the app is running, try these natural language queries:
+
+#### Simple Queries
+```
+Show median household income by state
+```
+```
+Display total population for California counties
+```
+```
+Unemployment rate across congressional districts in Texas
+```
+
+#### Group Variable Queries
+```
+Compare B12006 across congressional districts in California
+```
+(B12006 = Median income by marital status - fetches all 54 variables in that group)
+
+#### Complex Queries
+```
+Show the correlation between median income and educational attainment for states
+```
+```
+Create a choropleth map of poverty rates by county in New York
+```
+
+### How It Works
+
+1. **Enter your query** in the text box
+2. **Select preferences** (optional):
+   - Chart type (choropleth, bar chart, scatter plot, etc.)
+   - Geography (state, county, congressional district, etc.)
+   - Dataset (2023 ACS 5-Year, 2021 ACS 1-Year, etc.)
+3. Click **"Generate Visualization"**
+4. The tool will:
+   - Extract Census variables from your query
+   - Fetch data from Census API
+   - Recommend appropriate visualizations using AI
+   - Generate interactive charts
+5. **Interact** with the visualization (zoom, pan, hover for details)
+
+### Features
+
+✅ **AI-Powered Chart Selection** - Automatically chooses the best visualization type  
+✅ **Census Group Variable Support** - Query entire variable groups (e.g., B12006)  
+✅ **Interactive Charts** - Zoom, pan, and explore data  
+✅ **Multiple Chart Types** - Choropleth maps, bar charts, scatter plots, heatmaps, and more  
+✅ **Real Census Data** - Direct from U.S. Census Bureau API  
+✅ **Natural Language Queries** - No need to know Census variable codes  
+
+---
+
+## Troubleshooting
+
+### Issue 1: "OPENAI_API_KEY not found"
+
+**Symptom:** Error message when trying to generate visualizations
+
+**Solution:**
+1. Go to **Tools** → **Secrets**
+2. Verify `OPENAI_API_KEY` is set correctly
+3. Make sure there are no extra spaces in the key
+4. Restart the workflow (click Run button again)
+
+---
+
+### Issue 2: App won't start / Port 5000 error
+
+**Symptom:** "Address already in use" or workflow fails to start
+
+**Solution:**
+1. Click the **Stop** button in the workflow pane
+2. Wait 5 seconds
+3. Click **Run** again
+4. If still failing, open Shell and run:
+   ```bash
+   pkill -f streamlit
+   ```
+5. Then click Run again
+
+---
+
+### Issue 3: "No visualization recommendations"
+
+**Symptom:** Query processes but no charts appear
+
+**Solution:**
+1. Check that your query contains a geographic reference (state, county, etc.)
+2. Try a simpler query first (e.g., "Show population by state")
+3. Check the console logs in Shell for error details
+4. Verify Census API is accessible (check https://api.census.gov/data.html)
+
+---
+
+### Issue 4: Dependencies not installing
+
+**Symptom:** Import errors when running the app
+
+**Solution:**
+1. Open the Shell
+2. Run:
+   ```bash
+   pip install --upgrade pip
+   pip install -r requirements.txt --force-reinstall
+   ```
+3. Restart the workflow
+
+---
+
+### Issue 5: Slow performance or timeout
+
+**Symptom:** Queries take very long or timeout
+
+**Possible Causes:**
+- Large dataset (querying all counties in US)
+- FAISS indexes not present (will rebuild on first run)
+- OpenAI API rate limits
+
+**Solution:**
+1. Start with smaller geographic areas (one state instead of all states)
+2. Wait for FAISS indexes to build on first run (2-3 minutes)
+3. Check OpenAI API usage limits at https://platform.openai.com/usage
+
+---
+
+### Issue 6: "Census API rate limit exceeded"
+
+**Symptom:** Error about too many requests
+
+**Solution:**
+1. Add a Census API key (see Step 2.3)
+2. Wait a few minutes before trying again
+3. Reduce the number of queries
+
+---
+
+## Understanding the Project Structure
+
+```
+census-data-viz-tool/
+├── streamlit_app_enhanced.py          # Main Streamlit application
+├── census-instructor-llm/             # Core Census API logic
+│   ├── src/
+│   │   ├── pipeline/                  # Data processing pipeline
+│   │   │   └── generalized_processor.py  # Census data fetcher
+│   │   ├── visualization/             # Visualization logic
+│   │   │   ├── analyzer.py            # Data analysis
+│   │   │   ├── generator.py           # Chart generation
+│   │   │   └── models.py              # Data models
+│   │   └── llm/                       # AI/LLM integration
+│   │       └── factory.py             # OpenAI client setup
+│   └── faiss-indexes/                 # Vector search indexes (auto-generated)
+├── test_visualizations.py             # Automated tests
+├── GROUP_VARIABLE_SUPPORT.md          # Documentation on group variables
+├── test_queries.md                    # Example test queries
+└── requirements.txt                   # Python dependencies
+```
+
+---
+
+## Support
+
+### Getting Help
+
+1. **Check the documentation:**
+   - GROUP_VARIABLE_SUPPORT.md (for Census group variables)
+   - test_queries.md (for example queries)
+
+2. **Review error logs:**
+   - Check the Shell output for detailed error messages
+   - Look at Streamlit's error display in the web interface
+
+3. **Test with simple queries first:**
+   - Start with: "Show population by state"
+   - Gradually increase complexity
+
+4. **Check external services:**
+   - OpenAI Status: https://status.openai.com
+   - Census API Status: https://www.census.gov/data/developers/updates.html
+
+### Common Resources
+
+- **U.S. Census Bureau API Docs:** https://www.census.gov/data/developers/guidance.html
+- **Census Variable Search:** https://api.census.gov/data.html
+- **Streamlit Docs:** https://docs.streamlit.io
+- **Replit Docs:** https://docs.replit.com
+
+---
+
+## Maintenance Notes
+
+### Updating the Code
+
+If you need to update the code from GitHub:
+
+1. Open the **Git** pane in the left sidebar
+2. Click **"Pull"** to fetch latest changes
+3. Restart the workflow
+
+### Regenerating FAISS Indexes
+
+FAISS indexes are used for fast variable search. They're automatically generated on first run but excluded from GitHub (they're large files).
+
+If you need to regenerate them:
+1. Delete the `census-instructor-llm/faiss-indexes/` folder
+2. Restart the application
+3. The indexes will rebuild automatically (takes 2-3 minutes)
+
+---
+
+## Security Best Practices
+
+✅ **DO:**
+- Use Replit's Secrets tool for API keys
+- Keep your OpenAI API key private
+- Monitor OpenAI API usage to avoid unexpected charges
+- Use the free Census API key for higher rate limits
+
+❌ **DON'T:**
+- Commit API keys to GitHub
+- Share your Replit workspace URL publicly if it contains secrets
+- Use the tool for unauthorized or commercial data scraping
+
+---
+
+## Success Checklist
+
+Before reporting issues, verify:
+
+- [ ] Replit project is imported successfully
+- [ ] `OPENAI_API_KEY` is set in Secrets
+- [ ] Dependencies are installed (`requirements.txt`)
+- [ ] Workflow is configured and running
+- [ ] Streamlit app is accessible in webview
+- [ ] Simple test query works (e.g., "Show population by state")
+
+---
+
+## Appendix: Sample Test Queries
+
+Copy these queries to test the tool's capabilities:
+
+### Geographic Visualizations
+```
+Show median household income by state
+Display poverty rate for California counties
+Compare unemployment across congressional districts in Texas
+```
+
+### Group Variables
+```
+Compare B12006 across states (marital status by income)
+Show B01001 for all states (age/sex distribution)
+Visualize B15003 by county in Washington (educational attainment)
+```
+
+### Correlation Analysis
+```
+Show correlation between median income (B19013_001E) and bachelor's degree attainment for states
+Compare total population and housing units across counties in New York
+```
+
+### Multiple Variables
+```
+Display B12006_001E, B12006_002E, and B12006_010E for congressional districts in California
+Show median income, unemployment rate, and poverty rate for all states
+```
+
+---
+
+**Document End**
+
+For questions or issues not covered in this guide, please refer to the project documentation or contact the development team.
